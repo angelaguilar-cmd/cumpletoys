@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡El Cumpleaños de Lucero!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'title': ['Luckiest Guy', 'cursive'],
+                        'body': ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        'ts-blue': '#00A3E0',
+                        'ts-yellow': '#FFCC00',
+                        'ts-red': '#ED1C24',
+                        'ts-wood': '#C68E58',
+                        'ts-denim': '#2B4A6A'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            /* Eliminamos el fondo azul sólido para usar la foto en Parallax */
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- Estilos Toy Story --- */
+        .ts-title-shadow {
+            text-shadow: 
+                -3px -3px 0 #2B4A6A,  
+                 3px -3px 0 #2B4A6A,
+                -3px  3px 0 #2B4A6A,
+                 3px  3px 0 #2B4A6A,
+                 6px  6px 0 #ED1C24;
+        }
+
+        .ts-subtitle-shadow {
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+        }
+
+        /* --- Animación de Nubes de Fondo --- */
+        .clouds-container {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            /* El z-index: 10 asegura que estén por encima de la foto pero debajo del texto principal */
+            z-index: 10; 
+            overflow: hidden;
+        }
+
+        .cloud {
+            position: absolute;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ffffff" opacity="0.8"><path d="M17.5 19c-2.485 0-4.5-2.015-4.5-4.5 0-.166.014-.328.037-.487C12.564 14.156 12.04 14.25 11.5 14.25 9.015 14.25 7 12.235 7 9.75c0-.398.053-.783.151-1.15-1.189-.504-2.026-1.688-2.026-3.1 0-1.85 1.5-3.35 3.35-3.35 1.055 0 2.001.488 2.62 1.248C11.905 2.502 13.116 2 14.5 2c2.485 0 4.5 2.015 4.5 4.5 0 .166-.014.328-.037.487.472-.143.996-.237 1.537-.237 2.485 0 4.5 2.015 4.5 4.5s-2.015 4.5-4.5 4.5c-.398 0-.783-.053-1.15-.151.504 1.189 1.688 2.026 3.1 2.026 1.85 0 3.35-1.5 3.35-3.35 0-1.055-.488-2.001-1.248-2.62C21.498 12.095 22 13.306 22 14.5 22 16.985 19.985 19 17.5 19z"/></svg>');
+            background-repeat: no-repeat;
+            background-size: contain;
+            animation: moveClouds linear infinite;
+        }
+
+        @keyframes moveClouds {
+            from { transform: translateX(-15vw); }
+            to { transform: translateX(110vw); }
+        }
+
+        /* Tiempos y tamaños de las nubes */
+        .c1 { top: 5%; width: 150px; height: 100px; animation-duration: 45s; animation-delay: -10s; }
+        .c2 { top: 25%; width: 250px; height: 150px; animation-duration: 60s; animation-delay: -30s; opacity: 0.6; }
+        .c3 { top: 55%; width: 180px; height: 120px; animation-duration: 50s; animation-delay: 0s; }
+        .c4 { top: 75%; width: 220px; height: 140px; animation-duration: 70s; animation-delay: -45s; opacity: 0.7;}
+        .c5 { top: 15%; width: 120px; height: 80px; animation-duration: 40s; animation-delay: -20s; }
+
+        /* --- Animaciones UI --- */
+        @keyframes fadeOutUp {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-100%); visibility: hidden; }
+        }
+        .animate-fade-out-up { animation: fadeOutUp 1s ease-in-out forwards; }
+        
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .btn-pulse { animation: pulse-soft 2s infinite; }
+
+        /* Ocultar barra de scroll para las galerías */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Contenedor tipo "Cartel" */
+        .wood-panel {
+            background-color: #Fdf2d8;
+            border: 4px solid #C68E58;
+            box-shadow: inset 0 0 10px rgba(198, 142, 88, 0.5), 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Estilo general para los GIFs animados insertados */
+        .gif-icon {
+            position: absolute;
+            width: 6rem;
+            height: 6rem;
+            z-index: 50;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+            pointer-events: none; /* Para no estorbar clics */
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body class="font-body text-ts-denim antialiased relative">
+
+    <audio id="intro-music" loop>
+        <source src="PRIMERA.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="main-music" loop>
+        <source src="SEGUNDA.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="global-bg" class="fixed inset-0 bg-cover bg-center bg-no-repeat z-0 transition-all duration-1000" 
+         style="background-image: url('PRINCIPAL.png'); background-attachment: fixed;">
+        <div id="bg-overlay" class="absolute inset-0 bg-black/40 transition-colors duration-1000"></div>
+    </div>
+
+    <div class="clouds-container">
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+        <div class="cloud c3"></div>
+        <div class="cloud c4"></div>
+        <div class="cloud c5"></div>
+    </div>
+
+    <div id="intro-content" class="fixed inset-0 z-20 flex flex-col items-center justify-between h-full w-full px-4 py-12 overflow-hidden transition-all duration-1000">
+        
+        <button id="btn-intro-music" onclick="toggleIntroMusic()" class="absolute top-6 right-6 bg-white text-ts-blue border-4 border-ts-blue w-12 h-12 rounded-full shadow-lg z-50 animate-bounce flex items-center justify-center">
+            <i id="intro-music-icon" class="fa-solid fa-volume-xmark text-xl"></i>
+        </button>
+
+        <div class="absolute inset-0 bg-white/20 backdrop-blur-[1px] -z-10"></div>
+        <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent -z-10"></div>
+        
+        <div class="flex-1 flex flex-col justify-center items-center w-full mt-4">
+            <h1 class="font-title text-5xl sm:text-6xl text-ts-yellow ts-title-shadow tracking-widest mb-6 leading-normal transform -rotate-2 text-center p-2">
+                ¡ESTÁS<br>INVITADO!
+            </h1>
+            
+            <div class="bg-white/95 border-4 border-ts-blue rounded-2xl px-8 py-3 transform rotate-2 shadow-xl mb-4">
+                <p class="font-title text-3xl sm:text-4xl text-ts-red drop-shadow-sm text-center m-0 leading-tight">
+                    Lucero<br>Maricela
+                </p>
+            </div>
+        </div>
+        
+        <button onclick="openInvitation()" class="btn-pulse bg-ts-red text-white font-title text-2xl py-4 px-10 rounded-full shadow-[0_6px_0_#990000] border-4 border-white hover:bg-red-700 transition-colors flex items-center justify-center gap-3 w-64 mb-6 shrink-0">
+            <i class="fa-solid fa-box-open"></i>
+            ¡Abrir!
+        </button>
+    </div>
+
+    <div id="main-content" class="hidden opacity-0 transition-opacity duration-1000 relative z-20">
+
+        <div class="max-w-md mx-auto min-h-screen relative pb-10">
+
+            <section class="pt-16 px-4 pb-8 relative">
+                <img src="GIFF1.gif" alt="Animación Vaquera" class="gif-icon top-8 right-0 transform rotate-12">
+
+                <div class="wood-panel p-8 rounded-3xl text-center relative z-10 transform rotate-1 mt-6">
+                    <p class="font-bold text-ts-red uppercase tracking-widest mb-2 text-sm">Mi Cumpleaños</p>
+                    <h1 class="font-title text-5xl text-ts-blue mb-4 leading-tight">Lucero<br>Maricela</h1>
+                    <p class="text-lg font-bold text-gray-700">¡Al infinito y más allá! Ven a celebrar mi día especial.</p>
+                </div>
+            </section>
+
+            <section class="px-4 mb-10 relative">
+                <img src="GIFF2.gif" alt="Animación Marcianito" class="gif-icon bottom-[-20px] left-[-10px] transform -rotate-12">
+
+                <div class="bg-ts-yellow p-6 rounded-[2rem] shadow-lg border-4 border-white text-center transform -rotate-1 relative z-10">
+                    <h2 class="font-title text-2xl text-ts-red mb-4">Faltan:</h2>
+                    <div class="flex justify-center gap-2 font-title">
+                        <div class="bg-white text-ts-blue rounded-xl w-16 h-16 flex flex-col items-center justify-center shadow-[inset_0_-4px_0_rgba(0,0,0,0.1)]">
+                            <span id="days" class="text-3xl">00</span>
+                            <span class="text-[10px] uppercase font-body font-black text-gray-500 tracking-tighter">Días</span>
+                        </div>
+                        <div class="bg-white text-ts-blue rounded-xl w-16 h-16 flex flex-col items-center justify-center shadow-[inset_0_-4px_0_rgba(0,0,0,0.1)]">
+                            <span id="hours" class="text-3xl">00</span>
+                            <span class="text-[10px] uppercase font-body font-black text-gray-500 tracking-tighter">Hrs</span>
+                        </div>
+                        <div class="bg-white text-ts-blue rounded-xl w-16 h-16 flex flex-col items-center justify-center shadow-[inset_0_-4px_0_rgba(0,0,0,0.1)]">
+                            <span id="mins" class="text-3xl">00</span>
+                            <span class="text-[10px] uppercase font-body font-black text-gray-500 tracking-tighter">Min</span>
+                        </div>
+                        <div class="bg-white text-ts-blue rounded-xl w-16 h-16 flex flex-col items-center justify-center shadow-[inset_0_-4px_0_rgba(0,0,0,0.1)]">
+                            <span id="secs" class="text-3xl">00</span>
+                            <span class="text-[10px] uppercase font-body font-black text-gray-500 tracking-tighter">Seg</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="px-4 mb-10 relative">
+                <img src="GIFF3.gif" alt="Animación Juguete" class="gif-icon top-0 right-[-10px]">
+
+                <div class="flex flex-col gap-6 relative z-10">
+                    <div class="bg-white rounded-3xl p-6 shadow-xl border-l-8 border-ts-yellow flex items-center gap-4 relative overflow-hidden">
+                        <div class="absolute right-[-20px] top-[-20px] opacity-10 text-8xl text-ts-yellow"><i class="fa-solid fa-calendar"></i></div>
+                        <div class="bg-yellow-100 text-ts-yellow w-14 h-14 rounded-full flex items-center justify-center text-2xl shrink-0 z-10">
+                            <i class="fa-solid fa-calendar-day"></i>
+                        </div>
+                        <div class="z-10">
+                            <h3 class="font-title text-xl text-ts-blue tracking-wide">¿Cuándo?</h3>
+                            <p class="font-bold text-gray-800">Sábado 27 Jun, 2026</p>
+                            <p class="text-gray-500 font-bold">17:00 hrs</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 shadow-xl border-l-8 border-ts-red flex items-center gap-4 relative overflow-hidden">
+                        <div class="absolute right-[-20px] top-[-20px] opacity-10 text-8xl text-ts-red"><i class="fa-solid fa-map-marker-alt"></i></div>
+                        <div class="bg-red-100 text-ts-red w-14 h-14 rounded-full flex items-center justify-center text-2xl shrink-0 z-10">
+                            <i class="fa-solid fa-house-chimney"></i>
+                        </div>
+                        <div class="z-10">
+                            <h3 class="font-title text-xl text-ts-blue tracking-wide">¿Dónde?</h3>
+                            <p class="font-bold text-gray-800">Mi Casa</p>
+                            <button onclick="window.open('https://www.invytte.com', '_blank')" class="mt-2 text-sm bg-ts-red text-white py-2 px-5 rounded-full font-bold hover:bg-red-700 transition shadow-[0_4px_0_#990000]">
+                                <i class="fa-solid fa-map-location-dot mr-1"></i> Ver Mapa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="px-4 mb-10 text-center relative">
+                <img src="GIFF4.gif" alt="Animación Estrella" class="gif-icon bottom-[-20px] left-[-20px]">
+
+                <div class="wood-panel p-8 rounded-3xl relative z-10 border-dashed border-2 border-ts-wood">
+                    <div class="text-ts-red text-5xl mb-4"><i class="fa-solid fa-hat-cowboy"></i></div>
+                    <h2 class="font-title text-3xl mb-2 text-ts-blue">Temática: Toy Story</h2>
+                    
+                    <p class="mb-2 text-gray-800 font-bold text-lg">¡Ya se les ha asignado un personaje!</p>
+                    <p class="text-gray-700 mb-5 text-sm">Por favor asiste disfrazado del personaje que te tocó.</p>
+
+                    <a href="https://wa.me/527226782658?text=Hola,%20tengo%20una%20duda%20sobre%20mi%20personaje%20asignado" target="_blank" class="inline-flex items-center gap-2 bg-[#25D366] text-white px-4 py-2 rounded-full font-bold text-sm shadow hover:bg-green-600 transition mb-6">
+                        <i class="fa-brands fa-whatsapp text-lg"></i> ¿Dudas de tu personaje?
+                    </a>
+
+                    <div class="bg-white/80 border-2 border-ts-yellow p-4 rounded-xl font-black text-ts-red flex items-center justify-center gap-3 shadow-md">
+                        <i class="fa-solid fa-trophy text-2xl text-ts-yellow drop-shadow"></i>
+                        ¡PREMIO al mejor disfraz!
+                    </div>
+                </div>
+            </section>
+
+            <section class="mb-10 w-full h-64 relative shadow-[inset_0_10px_20px_rgba(0,0,0,0.5)] border-y-8 border-ts-wood overflow-hidden"
+                     style="background-image: url('LUCEROHOY1.jpeg'); background-attachment: fixed; background-position: center; background-size: cover;">
+                <div class="absolute inset-0 bg-black/40"></div>
+                <div class="relative z-10 flex items-center justify-center h-full">
+                    <h2 class="font-title text-4xl md:text-5xl text-white ts-subtitle-shadow transform -rotate-3 tracking-widest text-center px-4">
+                        ¡PREPÁRATE PARA<br><span class="text-ts-yellow">LA AVENTURA!</span>
+                    </h2>
+                </div>
+            </section>
+
+            <section class="mb-10 relative">
+                <div class="absolute inset-0 bg-white/80 -skew-y-2 z-0"></div>
+                <div class="relative z-10 py-10 px-0">
+                    <h2 class="font-title text-3xl text-center mb-8 text-ts-blue">Un vistazo a mi vida</h2>
+                    
+                    <div class="mb-4">
+                        <div class="flex items-center gap-2 px-4 mb-4">
+                            <i class="fa-solid fa-camera text-ts-red"></i>
+                            <h3 class="font-title text-xl text-ts-red tracking-wide">Lucero Hoy</h3>
+                            <i class="fa-solid fa-arrow-right-long text-gray-400 ml-auto text-sm animate-pulse"></i>
+                        </div>
+                        
+                        <div id="gallery-hoy-container" class="flex overflow-x-auto gap-4 px-4 py-8 snap-x snap-mandatory hide-scrollbar">
+                            <div class="gallery-hoy-item relative snap-center shrink-0 w-64 aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-4 border-white bg-gray-200 transition-all duration-500 ease-out transform scale-90 opacity-60">
+                                <img src="LUCEROHOY1.jpeg" alt="Lucero Actual 1" class="w-full h-full object-cover">
+                            </div>
+                            <div class="gallery-hoy-item relative snap-center shrink-0 w-64 aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-4 border-white bg-gray-200 transition-all duration-500 ease-out transform scale-90 opacity-60">
+                                <img src="LUCEROHOY2.jpeg" alt="Lucero Actual 2" class="w-full h-full object-cover">
+                            </div>
+                            <div class="gallery-hoy-item relative snap-center shrink-0 w-64 aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-4 border-white bg-gray-200 transition-all duration-500 ease-out transform scale-90 opacity-60">
+                                <img src="LUCEROHOY3.jpeg" alt="Lucero Actual 3" class="w-full h-full object-cover">
+                            </div>
+                            <div class="gallery-hoy-item relative snap-center shrink-0 w-64 aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-4 border-white bg-gray-200 transition-all duration-500 ease-out transform scale-90 opacity-60">
+                                <img src="LUCEROHOY4.jpeg" alt="Lucero Actual 4" class="w-full h-full object-cover">
+                            </div>
+                            <div class="gallery-hoy-item relative snap-center shrink-0 w-64 aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-4 border-white bg-gray-200 transition-all duration-500 ease-out transform scale-90 opacity-60">
+                                <img src="LUCEROHOY5.jpeg" alt="Lucero Actual 5" class="w-full h-full object-cover">
+                            </div>
+                            <div class="gallery-hoy-item relative snap-center shrink-0 w-64 aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-4 border-white bg-gray-200 transition-all duration-500 ease-out transform scale-90 opacity-60">
+                                <img src="LUCEROHOY6.jpeg" alt="Lucero Actual 6" class="w-full h-full object-cover">
+                            </div>
+                            <div class="gallery-hoy-item relative snap-center shrink-0 w-64 aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-4 border-white bg-gray-200 transition-all duration-500 ease-out transform scale-90 opacity-60">
+                                <img src="LUCEROHOY7.jpeg" alt="Lucero Actual 7" class="w-full h-full object-cover">
+                            </div>
+                            <div class="gallery-hoy-item relative snap-center shrink-0 w-64 aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-4 border-white bg-gray-200 transition-all duration-500 ease-out transform scale-90 opacity-60">
+                                <img src="LUCEROHOY8.jpeg" alt="Lucero Actual 8" class="w-full h-full object-cover">
+                            </div>
+                            <div class="gallery-hoy-item relative snap-center shrink-0 w-64 aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-4 border-white bg-gray-200 transition-all duration-500 ease-out transform scale-90 opacity-60">
+                                <img src="LUCEROHOY9.jpeg" alt="Lucero Actual 9" class="w-full h-full object-cover">
+                            </div>
+                            <div class="gallery-hoy-item relative snap-center shrink-0 w-64 aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-4 border-white bg-gray-200 transition-all duration-500 ease-out transform scale-90 opacity-60">
+                                <img src="LUCEROHOY10.jpeg" alt="Lucero Actual 10" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="px-4 mb-10">
+                <div class="bg-gradient-to-r from-ts-blue to-[#0082b3] rounded-3xl p-8 text-white text-center shadow-lg border-2 border-white">
+                    <i class="fa-solid fa-cloud-arrow-up text-5xl mb-4 text-white drop-shadow"></i>
+                    <h2 class="font-title text-2xl mb-2 tracking-wide">¡Crea recuerdos conmigo!</h2>
+                    <p class="mb-6 text-blue-100 font-bold">Sube tus fotos y videos al álbum de la fiesta.</p>
+                    <button onclick="window.open('https://www.invytte.com', '_blank')" class="bg-white text-ts-blue font-black py-3 px-8 rounded-full shadow-[0_4px_0_#cccccc] hover:bg-gray-100 transition flex items-center justify-center gap-2 mx-auto active:translate-y-1 active:shadow-none">
+                        <i class="fa-brands fa-google text-ts-red"></i> Ver Álbum de Fotos
+                    </button>
+                </div>
+            </section>
+
+            <section class="mb-10 relative">
+                <div class="absolute inset-0 bg-white/80 skew-y-2 z-0"></div>
+                <div class="relative z-10 py-10 px-0">
+                    <div>
+                        <div class="flex items-center gap-2 px-4 mb-4">
+                            <i class="fa-solid fa-clock-rotate-left text-ts-yellow drop-shadow-sm"></i>
+                            <h3 class="font-title text-xl text-ts-yellow drop-shadow-sm tracking-wide">Mi Historia</h3>
+                            <i class="fa-solid fa-arrow-right-long text-gray-400 ml-auto text-sm animate-pulse"></i>
+                        </div>
+
+                        <div class="flex overflow-x-auto gap-4 px-4 snap-x snap-mandatory hide-scrollbar pb-6">
+                            <div class="snap-center shrink-0 w-56 aspect-square rounded-full overflow-hidden shadow-lg border-4 border-ts-yellow bg-gray-200">
+                                <img src="MI HISTORIA1.png" alt="Lucero Historia 1" class="w-full h-full object-cover">
+                            </div>
+                            <div class="snap-center shrink-0 w-56 aspect-square rounded-full overflow-hidden shadow-lg border-4 border-ts-yellow bg-gray-200">
+                                <img src="MI HISTORIA2.png" alt="Lucero Historia 2" class="w-full h-full object-cover">
+                            </div>
+                            <div class="snap-center shrink-0 w-56 aspect-square rounded-full overflow-hidden shadow-lg border-4 border-ts-yellow bg-gray-200">
+                                <img src="MI HISTORIA3.png" alt="Lucero Historia 3" class="w-full h-full object-cover">
+                            </div>
+                            <div class="snap-center shrink-0 w-56 aspect-square rounded-full overflow-hidden shadow-lg border-4 border-ts-yellow bg-gray-200">
+                                <img src="MI HISTORIA4.png" alt="Lucero Historia 4" class="w-full h-full object-cover">
+                            </div>
+                            <div class="snap-center shrink-0 w-56 aspect-square rounded-full overflow-hidden shadow-lg border-4 border-ts-yellow bg-gray-200">
+                                <img src="MI HISTORIA5.png" alt="Lucero Historia 5" class="w-full h-full object-cover">
+                            </div>
+                            <div class="snap-center shrink-0 w-56 aspect-square rounded-full overflow-hidden shadow-lg border-4 border-ts-yellow bg-gray-200">
+                                <img src="MI HISTORIA6.png" alt="Lucero Historia 6" class="w-full h-full object-cover">
+                            </div>
+                            <div class="snap-center shrink-0 w-56 aspect-square rounded-full overflow-hidden shadow-lg border-4 border-ts-yellow bg-gray-200">
+                                <img src="MI HISTORIA7.png" alt="Lucero Historia 7" class="w-full h-full object-cover">
+                            </div>
+                            <div class="snap-center shrink-0 w-56 aspect-square rounded-full overflow-hidden shadow-lg border-4 border-ts-yellow bg-gray-200">
+                                <img src="MI HISTORIA8.png" alt="Lucero Historia 8" class="w-full h-full object-cover">
+                            </div>
+                            <div class="snap-center shrink-0 w-56 aspect-square rounded-full overflow-hidden shadow-lg border-4 border-ts-yellow bg-gray-200">
+                                <img src="MI HISTORIA9.png" alt="Lucero Historia 9" class="w-full h-full object-cover">
+                            </div>
+                            <div class="snap-center shrink-0 w-56 aspect-square rounded-full overflow-hidden shadow-lg border-4 border-ts-yellow bg-gray-200">
+                                <img src="MI HISTORIA10.jpeg" alt="Lucero Historia 10" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="px-4 mb-10 relative">
+                <img src="GIFF5.gif" alt="Animación Formulario" class="gif-icon top-[-20px] left-[-10px] transform rotate-12">
+
+                <div class="bg-white p-8 rounded-[2rem] shadow-xl border-t-8 border-ts-blue relative z-10">
+                    <div class="text-center mb-6">
+                        <i class="fa-brands fa-whatsapp text-5xl text-[#25D366] mb-2"></i>
+                        <h2 class="font-title text-3xl text-ts-denim mb-1">Confirma tu Asistencia</h2>
+                        <p class="text-gray-500 font-bold text-sm">Por favor, avísame antes del 20 de Junio.</p>
+                    </div>
+
+                    <form id="rsvp-form" class="space-y-4" onsubmit="sendWhatsApp(event)">
+                        <div>
+                            <label class="block text-sm font-black text-ts-denim mb-1 uppercase tracking-wider">Tu Nombre</label>
+                            <input type="text" id="guest-name" required placeholder="Ej. Woody Pride" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-ts-blue outline-none transition bg-gray-50 font-bold text-gray-700">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-black text-ts-denim mb-1 uppercase tracking-wider">¿Acompañantes?</label>
+                            <select id="companions-select" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-ts-blue outline-none bg-gray-50 font-bold text-gray-700">
+                                <option value="0">No, voy solo/a</option>
+                                <option value="1">Sí, 1 acompañante</option>
+                                <option value="2">Sí, 2 acompañantes</option>
+                            </select>
+                        </div>
+
+                        <div id="comp1-div" class="hidden bg-blue-50 p-4 rounded-xl border border-blue-100">
+                            <label class="block text-sm font-black text-ts-blue mb-1">Nombre Acompañante 1</label>
+                            <input type="text" id="comp1-name" placeholder="Nombre completo" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:border-ts-blue outline-none bg-white font-bold">
+                        </div>
+
+                        <div id="comp2-div" class="hidden bg-blue-50 p-4 rounded-xl border border-blue-100">
+                            <label class="block text-sm font-black text-ts-blue mb-1">Nombre Acompañante 2</label>
+                            <input type="text" id="comp2-name" placeholder="Nombre completo" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:border-ts-blue outline-none bg-white font-bold">
+                        </div>
+
+                        <button type="submit" class="w-full bg-[#25D366] text-white font-title text-xl tracking-widest py-4 rounded-xl shadow-[0_4px_0_#1DA851] transition flex items-center justify-center gap-2 mt-6 active:translate-y-1 active:shadow-none">
+                            ENVIAR CONFIRMACIÓN
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+        </div> 
+    </div>
+
+    <script>
+        let introAudioPlaying = false;
+
+        function toggleIntroMusic() {
+            const introMusic = document.getElementById('intro-music');
+            const icon = document.getElementById('intro-music-icon');
+            const btn = document.getElementById('btn-intro-music');
+
+            if (introAudioPlaying) {
+                introMusic.pause();
+                icon.classList.remove('fa-volume-high');
+                icon.classList.add('fa-volume-xmark');
+                btn.classList.add('animate-bounce'); 
+            } else {
+                introMusic.play().then(() => {
+                    icon.classList.remove('fa-volume-xmark');
+                    icon.classList.add('fa-volume-high');
+                    btn.classList.remove('animate-bounce'); 
+                }).catch(e => console.log("Autoplay bloqueado.", e));
+            }
+            introAudioPlaying = !introAudioPlaying;
+        }
+
+        function openInvitation() {
+            const bgOverlay = document.getElementById('bg-overlay');
+            const introContent = document.getElementById('intro-content');
+            const main = document.getElementById('main-content');
+            const introMusic = document.getElementById('intro-music');
+            const mainMusic = document.getElementById('main-music');
+
+            introContent.classList.add('animate-fade-out-up');
+            
+            bgOverlay.classList.remove('bg-black/40');
+            bgOverlay.classList.add('bg-[#00A3E0]/85');
+            
+            setTimeout(() => {
+                introContent.style.display = 'none';
+                
+                main.classList.remove('hidden');
+                void main.offsetWidth; 
+                main.classList.remove('opacity-0');
+                main.classList.add('opacity-100');
+                
+                initGalleryObserver();
+
+                introMusic.pause();
+                mainMusic.play().catch(e => console.log("Autoplay bloqueado.", e));
+            }, 800);
+        }
+
+        function initGalleryObserver() {
+            const container = document.getElementById('gallery-hoy-container');
+            if (!container) return;
+
+            const observerOptions = {
+                root: container,
+                rootMargin: '0px',
+                threshold: 0.6 
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.remove('scale-90', 'opacity-60');
+                        entry.target.classList.add('scale-105', 'opacity-100', 'shadow-2xl', 'z-10');
+                    } else {
+                        entry.target.classList.add('scale-90', 'opacity-60');
+                        entry.target.classList.remove('scale-105', 'opacity-100', 'shadow-2xl', 'z-10');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.gallery-hoy-item').forEach(item => {
+                observer.observe(item);
+            });
+        }
+
+        const targetDate = new Date("June 27, 2026 17:00:00").getTime();
+        const countdownInterval = setInterval(function() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                clearInterval(countdownInterval);
+                return;
+            }
+
+            document.getElementById("days").innerText = Math.floor(distance / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+            document.getElementById("hours").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+            document.getElementById("mins").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+            document.getElementById("secs").innerText = Math.floor((distance % (1000 * 60)) / 1000).toString().padStart(2, '0');
+        }, 1000);
+
+        const compSelect = document.getElementById('companions-select');
+        const comp1Div = document.getElementById('comp1-div');
+        const comp2Div = document.getElementById('comp2-div');
+        const comp1Input = document.getElementById('comp1-name');
+        const comp2Input = document.getElementById('comp2-name');
+
+        compSelect.addEventListener('change', function(e) {
+            const val = parseInt(e.target.value);
+            
+            if (val >= 1) {
+                comp1Div.classList.remove('hidden'); comp1Input.required = true;
+            } else {
+                comp1Div.classList.add('hidden'); comp1Input.required = false; comp1Input.value = '';
+            }
+
+            if (val === 2) {
+                comp2Div.classList.remove('hidden'); comp2Input.required = true;
+            } else {
+                comp2Div.classList.add('hidden'); comp2Input.required = false; comp2Input.value = '';
+            }
+        });
+
+        function sendWhatsApp(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('guest-name').value.trim();
+            const companionsCount = parseInt(compSelect.value);
+            const comp1 = comp1Input.value.trim();
+            const comp2 = comp2Input.value.trim();
+
+            let message = `¡Hola! 🤠 Confirmo mi asistencia al cumpleaños de Lucero.\n\n`;
+            message += `*Soy:* ${name}\n`;
+
+            if (companionsCount === 0) {
+                message += `*Asistencia:* Voy solo/a.\n`;
+            } else if (companionsCount === 1) {
+                message += `*Llevo 1 acompañante:* ${comp1}\n`;
+            } else if (companionsCount === 2) {
+                message += `*Llevo 2 acompañantes:*\n1. ${comp1}\n2. ${comp2}\n`;
+            }
+
+            message += `\n¡Ahí nos vemos con mi mejor disfraz! 🚀✨`;
+
+            // Nuevo número actualizado (manteniendo el prefijo 52 para México)
+            const phoneNumber = "527226782658"; 
+            window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
